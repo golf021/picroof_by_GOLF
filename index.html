@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ภาพหน้างาน</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-image: url('https://i.postimg.cc/m2wK1XxD/1112211.jpg');
+      background-size: cover;
+      background-position: center;
+      color: white;
+    }
+    h1 {
+      text-align: center;
+      color: white;
+    }
+    .album-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+    .album-cover {
+      background-color: rgba(255, 255, 255, 0.8);
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      padding: 10px;
+      width: 200px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .album-cover:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+    }
+    .album-cover img {
+      width: 100%;
+      border-radius: 10px;
+    }
+    .album-cover h2 {
+      font-size: 1.2em;
+      color: #061269;
+      margin: 10px 0 0;
+	  font-weight: bold;
+    }
+    .gallery {
+      display: none;
+      margin-top: 20px;
+    }
+    .gallery.active {
+      display: block;
+    }
+    .gallery h2 {
+      text-align: center;
+      color: white;
+    }
+    .gallery .images {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+    .gallery .images img {
+      width: 150px;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .gallery .images img:hover {
+      transform: scale(1.1);
+    }
+    .back-button {
+      display: block;
+      margin: 20px auto;
+      padding: 10px 20px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .back-button:hover {
+      background-color: #0056b3;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      touch-action: pan-y;
+    }
+    .lightbox.active {
+      display: flex;
+      opacity: 1;
+    }
+    .lightbox img {
+      max-width: 90%;
+      max-height: 90%;
+      border-radius: 10px;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      color: white;
+      font-size: 30px;
+      cursor: pointer;
+    }
+    .lightbox-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      color: white;
+      font-size: 30px;
+      cursor: pointer;
+      background-color: rgba(0, 0, 0, 0.5);
+      padding: 10px;
+      border-radius: 50%;
+      user-select: none;
+    }
+    .lightbox-nav.prev {
+      left: 20px;
+    }
+    .lightbox-nav.next {
+      right: 20px;
+    }
+    @media (max-width: 600px) {
+      .lightbox img {
+        max-width: 100%;
+        max-height: 80vh;
+      }
+    }
+
+    .logo-top-right {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 50px;
+      height: 50px;
+      z-index: 2000;
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+      background-color: white;
+      padding: 5px;
+      cursor: pointer;
+    }
+
+    /* Animation หมุนโลโก้ */
+    @keyframes spinOnce {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .logo-top-right.rotate-once {
+      animation: spinOnce 1s ease-in-out forwards;
+    }
+    
+    .highlighted {
+      font-size: 1.9em;
+      font-weight: 400;
+      color: #6a5acd;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <img id="logo" src="https://i.postimg.cc/3RfzjLsC/icon-512.png" alt="โลโก้" class="logo-top-right" />
+
+  <h1></h1>
+  <div class="album-container">
+    <div class="album-cover" onclick="openGallery('album1')">
+      <img src="https://i.postimg.cc/fRtxXnJG/pic1-edit-1.png" alt="อัลบั้ม 1" />
+      <h2 class="highlighted">Cpac</h2>
+    </div>
+    <div class="album-cover" onclick="openGallery('album2')">
+      <img src="https://i.postimg.cc/kG9DDDfz/pic1211-edit-1.jpg" alt="อัลบั้ม 2" />
+      <h2 class="highlighted">Prestige</h2>
+    </div>
+    <div class="album-cover" onclick="openGallery('album3')">
+      <img src="https://i.postimg.cc/nztqP5mg/pic1-editgg111.jpg" alt="อัลบั้ม 3" />
+      <h2 class="highlighted">Neustile</h2>
+    </div>
+    <div class="album-cover" onclick="openGallery('album4')">
+      <img src="https://i.postimg.cc/P5qnwDS3/pic1-editgg1115611.jpg" alt="อัลบั้ม 4" />
+      <h2 class="highlighted">EXCELLA</h2>
+    </div>
+    <div class="album-cover" onclick="openGallery('album5')">
+      <img src="https://i.postimg.cc/hGk8gmCZ/223322.jpg" alt="อัลบั้ม 5" />
+      <h2 class="highlighted">Celica Curve</h2>
+    </div>
+  </div>
+
+  <!-- Gallery Album 1 -->
+  <div id="album1" class="gallery">
+    <h2>กระเบื้องหลังคา คอนกรีต</h2>
+    <div class="images">
+      <img src="https://i.postimg.cc/MTfsSMSJ/DJI-0695.jpg" alt="รูป 1" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+      <img src="https://i.postimg.cc/660yTKQG/01.jpg" alt="รูป 2" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+      <img src="https://i.postimg.cc/8cYVJFdf/0112.jpg" alt="รูป 3" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+      <img src="https://i.postimg.cc/k5rFjVHq/01.jpg" alt="รูป 4" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+      <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+    </div>
+  </div>
+
+  <!-- Gallery Album 2 -->
+  <div id="album2" class="gallery">
+    <h2>กระเบื้องหลังคา คอนกรีต</h2>
+    <div class="images">
+      <img src="https://i.postimg.cc/wjKBM0q3/DJI-06955.jpg" alt="รูป 1" onclick="openLightbox(this.src, 'album2')" onerror="handleImageError(this)" />
+      <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 2" onclick="openLightbox(this.src, 'album2')" onerror="handleImageError(this)" />
+      <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 3" onclick="openLightbox(this.src, 'album2')" onerror="handleImageError(this)" />
+      <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 4" onclick="openLightbox(this.src, 'album2')" onerror="handleImageError(this)" />
+      <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 5" onclick="openLightbox(this.src, 'album2')" onerror="handleImageError(this)" />
+	   <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+    </div>
+  </div>
+
+  <!-- Gallery Album 3 -->
+  <div id="album3" class="gallery">
+    <h2>กระเบื้องหลังคา คอนกรีต</h2>
+    <div class="images">
+      <img src="https://i.postimg.cc/jqBJJ7nn/image.jpg" alt="รูป 1" onclick="openLightbox(this.src, 'album3')" onerror="handleImageError(this)" />
+      <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 21" onclick="openLightbox(this.src, 'album3')" onerror="handleImageError(this)" />
+      <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 22" onclick="openLightbox(this.src, 'album3')" onerror="handleImageError(this)" />
+      <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album3')" onerror="handleImageError(this)" />
+	   <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+    </div>
+  </div>
+
+  <!-- Gallery Album 4 -->
+  <div id="album4" class="gallery">
+    <h2>กระเบื้องหลังคา เซรามิก</h2>
+    <div class="images">
+      <img src="https://i.postimg.cc/4ddWLSG3/image.jpg" alt="รูป 1" onclick="openLightbox(this.src, 'album4')" onerror="handleImageError(this)" />
+      <img src="https://i.postimg.cc/q77FSRX0/image.jpg" alt="รูป 2" onclick="openLightbox(this.src, 'album4')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/sDywbxs8/image.jpg" alt="รูป 3" onclick="openLightbox(this.src, 'album4')" onerror="handleImageError(this)" />
+	   <img src="https://i.postimg.cc/4NNF1Xdr/image.jpg" alt="รูป 4" onclick="openLightbox(this.src, 'album4')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/dVfhGTGD/01.jpg" alt="รูป 5" onclick="openLightbox(this.src, 'album4')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/gcR6Bhwh/image.jpg" alt="รูป 6" onclick="openLightbox(this.src, 'album4')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/Y9DmKN6N/image.jpg" alt="รูป 7" onclick="openLightbox(this.src, 'album4')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/TwnYQrkY/1.jpg" alt="รูป 8" onclick="openLightbox(this.src, 'album4')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/SKcnvqxL/111.jpg" alt="รูป 9" onclick="openLightbox(this.src, 'album4')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+    </div>
+  </div>
+  
+  <!-- Gallery Album 5 -->
+  <div id="album5" class="gallery">
+    <h2>กระเบื้องหลังคา เซลิกาเคิร์ฟ</h2>
+    <div class="images">
+      <img src="https://i.postimg.cc/sDDFWs1k/image.jpg" alt="รูป 1" onclick="openLightbox(this.src, 'album5')" onerror="handleImageError(this)" />
+      <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 22" onclick="openLightbox(this.src, 'album5')" onerror="handleImageError(this)" />
+      <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album5')" onerror="handleImageError(this)" />
+	   <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+	  <img src="https://i.postimg.cc/mrKNhNxD/132.jpg" alt="รูป 23" onclick="openLightbox(this.src, 'album1')" onerror="handleImageError(this)" />
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+    <span class="lightbox-nav prev" onclick="changeImage(-1)">&#10094;</span>
+    <span class="lightbox-nav next" onclick="changeImage(1)">&#10095;</span>
+    <img id="lightbox-img" src="" alt="Lightbox Image" />
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+  <script>
+    let currentAlbum = null;
+    let currentImageIndex = 0;
+    let images = [];
+
+    // ระบบโลโก้หมุนและเปิดลิงก์
+    const logo = document.getElementById('logo');
+    logo.addEventListener('click', () => {
+      logo.classList.remove('rotate-once');
+      void logo.offsetWidth; // force reflow
+      logo.classList.add('rotate-once');
+      
+      logo.addEventListener('animationend', () => {
+        window.open("https://www.scgsmartliving.com/Download/catalog", "_blank", "noopener,noreferrer");
+      }, { once: true });
+    });
+
+    // ระบบอัลบั้มรูปภาพ
+    function openGallery(albumId) {
+      document.querySelectorAll('.gallery').forEach(g => g.classList.remove('active'));
+      document.getElementById(albumId).classList.add('active');
+    }
+
+    function openLightbox(src, albumId) {
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightbox-img');
+      lightboxImg.src = src;
+      lightbox.classList.add('active');
+      currentAlbum = albumId;
+      images = Array.from(document.querySelectorAll(`#${albumId} .images img`));
+      currentImageIndex = images.findIndex(img => img.src === src);
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+    }
+
+    function changeImage(dir) {
+      currentImageIndex = (currentImageIndex + dir + images.length) % images.length;
+      document.getElementById('lightbox-img').src = images[currentImageIndex].src;
+    }
+
+    function handleImageError(img) {
+      img.src = 'https://via.placeholder.com/150x150?text=ภาพไม่พบ';
+      img.alt = 'ภาพไม่พบ';
+    }
+
+    // Event listeners
+    document.getElementById('lightbox').addEventListener('click', function (e) {
+      if (e.target === this) closeLightbox();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    // Swipe สำหรับมือถือ
+    const hammer = new Hammer(document.getElementById('lightbox'));
+    hammer.on('swipeleft', () => changeImage(1));
+    hammer.on('swiperight', () => changeImage(-1));
+  </script>
+</body>
+</html>
